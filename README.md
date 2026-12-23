@@ -28,7 +28,7 @@ The only active workflow is `.github/workflows/manual-public-ci.yml`. It uses `w
 
 ## Run all local checks
 
-Requires Python 3.10 or newer.
+Requires Python 3.11 or newer for all repository utilities.
 
 ```bash
 bash scripts/run_local_checks.sh
