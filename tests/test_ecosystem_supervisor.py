@@ -10,6 +10,7 @@ from scripts.ecosystem_supervisor import (
     audit_many,
     doctor,
     parse_project_spec,
+    validate_report_destination,
     write_json_private,
 )
 
@@ -63,6 +64,15 @@ class EcosystemSupervisorTests(unittest.TestCase):
             self.assertFalse(report["git_remote_urls_read"])
             self.assertFalse(report["project_code_executed"])
             self.assertEqual(report["projects"][1]["status"], "NOT_FOUND")
+    def test_report_destination_must_be_outside_project_folder(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            project = root / "private-project"
+            project.mkdir()
+            with self.assertRaises(ValueError):
+                validate_report_destination(project / "report.json", [("private-project", project)])
+            self.assertEqual(validate_report_destination(root / "report.json", [("private-project", project)]), root / "report.json")
+
 
     def test_private_json_report_is_valid_json(self):
         with tempfile.TemporaryDirectory() as tmp:
