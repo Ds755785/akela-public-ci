@@ -69,12 +69,25 @@ def _iter_files(root: Path):
 
 
 def _redact(value: str) -> str:
-    value = re.sub(r"\bgh[pousr]_[A-Za-z0-9]{20,}\b", "[REDACTED]", value)
-    value = re.sub(r"\bsk-[A-Za-z0-9_-]{20,}\b", "[REDACTED]", value)
-    value = re.sub(r"\b\d{8,}:[A-Za-z0-9_-]{20,}\b", "[REDACTED]", value)
-    value = re.sub(r"\bAKIA[0-9A-Z]{16}\b", "[REDACTED]", value)
+    # Redact every credential family detected by the static scanner before
+    # task text or report details can be copied into generated output.
+    value = re.sub(
+        r"-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY-----.*?-----END (?:[A-Z0-9 ]+ )?PRIVATE KEY-----",
+        "[REDACTED PRIVATE KEY]",
+        value,
+        flags=re.DOTALL,
+    )
+    value = re.sub(
+        r"\b(?:gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{30,}|AKIA[0-9A-Z]{16}|\d{8,}:[A-Za-z0-9_-]{20,})\b",
+        "[REDACTED]",
+        value,
+    )
+    value = re.sub(
+        r"""(?i)((?:api[_-]?key|access[_-]?token|client[_-]?secret|password)\s*[:=]\s*)["']?([A-Za-z0-9_./+=-]{12,})""",
+        lambda match: match.group(1) + "[REDACTED]",
+        value,
+    )
     return value
-
 
 def audit_project(root_arg: str, run_tests: bool = False) -> dict[str, Any]:
     root = Path(root_arg).expanduser().resolve()
