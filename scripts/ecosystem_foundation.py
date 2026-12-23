@@ -30,7 +30,6 @@ TEXT_EXTS = {".py", ".sh", ".bash", ".js", ".mjs", ".cjs", ".ts", ".json", ".tom
 SENSITIVE_EXACT = {".env", ".env.local", ".env.production", "id_rsa", "id_ed25519", "memory.json", "usage.json", "import_memory.txt"}
 SENSITIVE_SUFFIXES = {".pem", ".key", ".p12", ".pfx", ".keystore"}
 SENSITIVE_PARTS = ("secret", "credential", "token", "private-key", "private_key", "oauth")
-PLACEHOLDERS = ("replace_with", "your_", "changeme", "example", "placeholder", "dummy", "synthetic")
 SECRET_RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("PRIVATE_KEY_BLOCK", re.compile(r"-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY-----")),
     ("GITHUB_TOKEN", re.compile(r"\bgh[pousr]_[A-Za-z0-9]{30,}\b")),
@@ -38,6 +37,7 @@ SECRET_RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("GOOGLE_API_KEY", re.compile(r"\bAIza[0-9A-Za-z_-]{30,}\b")),
     ("TELEGRAM_BOT_TOKEN", re.compile(r"\b\d{8,}:[A-Za-z0-9_-]{30,}\b")),
     ("OPENAI_STYLE_SECRET", re.compile(r"\bsk-[A-Za-z0-9_-]{30,}\b")),
+    ("GENERIC_SECRET_ASSIGNMENT", re.compile(r"(?i)\b(?:api[_-]?key|access[_-]?token|client[_-]?secret|password)\s*[:=]\s*[\"']?([A-Za-z0-9_./+=-]{24,})")),
 )
 
 
@@ -107,8 +107,6 @@ def audit_project(root_arg: str, run_tests: bool = False) -> dict[str, Any]:
             continue
         text = raw.decode("utf-8", errors="replace")
         for line_no, line in enumerate(text.splitlines(), 1):
-            low = line.lower()
-            if any(ph in low for ph in PLACEHOLDERS):
                 continue
             for rule, pattern in SECRET_RULES:
                 if pattern.search(line):
