@@ -107,7 +107,6 @@ def audit_project(root_arg: str, run_tests: bool = False) -> dict[str, Any]:
             continue
         text = raw.decode("utf-8", errors="replace")
         for line_no, line in enumerate(text.splitlines(), 1):
-                continue
             for rule, pattern in SECRET_RULES:
                 if pattern.search(line):
                     findings.append({"severity": "HIGH", "file": rel, "rule": rule, "line": line_no})
