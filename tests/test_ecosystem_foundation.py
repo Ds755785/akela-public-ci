@@ -59,6 +59,15 @@ class EcosystemFoundationTests(unittest.TestCase):
         self.assertEqual(result["status"], "READY_FOR_HUMAN_DEPLOY_STEP")
         self.assertFalse(result["deploy_executed"])
 
+    def test_router_redacts_google_and_generic_secret_assignments(self):
+        google_key = "AIza" + ("A" * 35)
+        generic_assignment = "API_KEY=" + ("B" * 32)
+        plan = route_task(f"Review integration {google_key} and {generic_assignment}")
+        rendered = json.dumps(plan)
+        self.assertNotIn(google_key, rendered)
+        self.assertNotIn("B" * 32, rendered)
+        self.assertGreaterEqual(rendered.count("[REDACTED]"), 2)
+
     def test_exact_synthetic_github_token_fixture_is_not_a_live_secret_finding(self):
         synthetic = "ghp_" + "abcdefghijklmnopqrstuvwxyz123456"
         with tempfile.TemporaryDirectory() as tmp:
