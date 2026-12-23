@@ -113,7 +113,7 @@ class EcosystemSupervisorTests(unittest.TestCase):
             root = Path(tmp)
             project = root / "demo"
             project.mkdir()
-            (project / "okay.py").write_text("value = 1\\n", encoding="utf-8")
+            (project / "okay.py").write_text("value = 1\n", encoding="utf-8")
             target = root / "private" / "report.json"
             with patch("scripts.ecosystem_supervisor.write_json_private", wraps=write_json_private) as writer:
                 with redirect_stdout(io.StringIO()):
