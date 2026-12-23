@@ -38,6 +38,16 @@ See [Local Validation Usage](docs/USAGE.md) for individual commands and exit cod
 
 The scanner reports file path, line number, and rule identifier only. It does not print matched values.
 
+## Local ecosystem supervisor
+
+See [Local Ecosystem Supervisor](docs/LOCAL_ECOSYSTEM_SUPERVISOR.md). It adds a local read-only doctor and one-command batch audit for `~/akela-manager`, `~/aw-daily`, `~/Udaan-ai`, and exact case-sensitive `~/AutoWatch`. Missing folders are reported explicitly; no project code or tests are executed.
+
+```bash
+python3 scripts/ecosystem_supervisor.py doctor
+python3 scripts/ecosystem_supervisor.py audit-all --output "$HOME/.akela-manager/reports/ecosystem-audit.json"
+bash scripts/run_akela_supervisor.sh
+```
+
 ## Ecosystem foundation tools
 
 See [Ecosystem Foundation](docs/ECOSYSTEM_FOUNDATION.md) for the offline project auditor, syntax quality gates, specialist task planner, Telegram-safe report formatter, static dashboard generator, and release preflight. These tools are plan/validation only: they do not start AI agents, send messages, poll private services, or deploy.
