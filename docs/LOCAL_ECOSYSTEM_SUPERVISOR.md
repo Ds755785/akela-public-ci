@@ -13,7 +13,7 @@ bash scripts/run_akela_supervisor.sh
 
 The default exact, case-sensitive folders are `~/akela-manager`, `~/aw-daily`, `~/Udaan-ai`, and `~/AutoWatch`. A missing folder is reported as NOT_FOUND. Override with repeatable `--project NAME=PATH` options.
 
-The doctor checks installed local tools and, when a project is a Git checkout, reports its branch and count of tracked worktree changes. It does not read Git remotes or environment values.
+The doctor checks installed local tools and, when a project is a Git checkout, reports its branch, count of tracked worktree changes, and names of sensitive files recorded in the Git index. It uses `git ls-files` for names only; it never opens those files or reads Git remotes/environment values.
 
 The batch auditor runs static checks only. It never executes project tests, opens sensitive-named files, accesses the network, sends Telegram messages, deploys, or writes inside project folders. JSON reports written with `--output` are created with restrictive permissions where supported.
 
