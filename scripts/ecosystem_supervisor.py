@@ -38,6 +38,27 @@ def parse_project_spec(value: str) -> tuple[str, Path]:
     return name, Path(raw_path).expanduser().resolve()
 
 
+def _tracked_sensitive_paths(path: Path) -> list[str]:
+    result = subprocess.run(
+        ["git", "-C", str(path), "ls-files", "-z"],
+        capture_output=True, timeout=5,
+    )
+    if result.returncode != 0:
+        return []
+    tracked = result.stdout.decode("utf-8", errors="replace").split("\x00")
+    sensitive_names = {".env", ".env.local", ".env.production", "id_rsa", "id_ed25519", "memory.json", "usage.json", "import_memory.txt"}
+    sensitive_suffixes = (".pem", ".key", ".p12", ".pfx", ".keystore")
+    sensitive_terms = ("secret", "credential", "token", "private-key", "private_key", "oauth")
+    found = []
+    for item in tracked:
+        if not item:
+            continue
+        name = Path(item).name.lower()
+        if name in sensitive_names or name.endswith(sensitive_suffixes) or any(term in name for term in sensitive_terms):
+            found.append(item)
+    return sorted(found)
+
+
 def _git_snapshot(path: Path) -> dict[str, Any]:
     if shutil.which("git") is None:
         return {"status": "NOT_CONFIGURED"}
@@ -55,12 +76,14 @@ def _git_snapshot(path: Path) -> dict[str, Any]:
         ["git", "-C", str(path), "status", "--porcelain=v1", "--untracked-files=no"],
         capture_output=True, text=True, timeout=5,
     )
+    sensitive = _tracked_sensitive_paths(path)
     if branch.returncode or dirty.returncode:
         return {"status": "ERROR"}
     return {
         "status": "PASS",
         "branch": branch.stdout.strip() or "DETACHED",
         "tracked_worktree_changes": sum(1 for line in dirty.stdout.splitlines() if line.strip()),
+        "tracked_sensitive_paths": sensitive,
     }
 
 
