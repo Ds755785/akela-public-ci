@@ -156,6 +156,18 @@ def write_json_private(data: dict[str, Any], output: Path) -> Path:
     return output
 
 
+def validate_report_destination(output: Path, projects: list[tuple[str, Path]]) -> Path:
+    destination = output.expanduser().resolve()
+    for name, project_root in projects:
+        root = project_root.expanduser().resolve()
+        try:
+            destination.relative_to(root)
+        except ValueError:
+            continue
+        raise ValueError(f"report destination must remain outside project folder: {name}")
+    return destination
+
+
 def _default_projects(home: Path) -> list[tuple[str, Path]]:
     return [(name, (home / folder).resolve()) for name, folder in DEFAULT_PROJECTS]
 
@@ -176,6 +188,8 @@ def main(argv: list[str] | None = None) -> int:
         specs = [parse_project_spec(item) for item in args.project] if args.project else _default_projects(Path.home())
         result = audit_many(specs)
         if args.output:
+            safe_output = validate_report_destination(args.output, specs)
+            print(f"REPORT_SAVED={write_json_private(result, safe_output)}")
             print(f"REPORT_SAVED={write_json_private(result, args.output)}")
         print(json.dumps(result, indent=2, ensure_ascii=False))
         return 1 if result["status"] in {"FAIL", "REVIEW", "PARTIAL"} else 0
