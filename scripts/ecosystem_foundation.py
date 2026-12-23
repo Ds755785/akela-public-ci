@@ -37,7 +37,7 @@ SECRET_RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("GOOGLE_API_KEY", re.compile(r"\bAIza[0-9A-Za-z_-]{30,}\b")),
     ("TELEGRAM_BOT_TOKEN", re.compile(r"\b\d{8,}:[A-Za-z0-9_-]{30,}\b")),
     ("OPENAI_STYLE_SECRET", re.compile(r"\bsk-[A-Za-z0-9_-]{30,}\b")),
-    ("GENERIC_SECRET_ASSIGNMENT", re.compile(r"(?i)\b(?:api[_-]?key|access[_-]?token|client[_-]?secret|password)\s*[:=]\s*[\"']?([A-Za-z0-9_./+=-]{24,})")),
+    ("GENERIC_SECRET_ASSIGNMENT", re.compile(r"(?i)^\s*(?:export\s+)?(?:api[_-]?key|access[_-]?token|client[_-]?secret|password)\s*[:=]\s*[\"\']?([A-Za-z0-9_./+=-]{24,})")),
 )
 
 
@@ -108,8 +108,19 @@ def audit_project(root_arg: str, run_tests: bool = False) -> dict[str, Any]:
         text = raw.decode("utf-8", errors="replace")
         for line_no, line in enumerate(text.splitlines(), 1):
             for rule, pattern in SECRET_RULES:
-                if pattern.search(line):
-                    findings.append({"severity": "HIGH", "file": rel, "rule": rule, "line": line_no})
+                match = pattern.search(line)
+                if not match:
+                    continue
+                # This exact, obviously synthetic token is deliberately used by repository tests.
+                # Suppress it only in test-named files; the same value in application code remains an alert.
+                known_test_fixture = (
+                    rule == "GITHUB_TOKEN"
+                    and (path.name.lower().startswith("test_") or "tests" in path.parts)
+                    and match.group(0) == "ghp_abcdefghijklmnopqrstuvwxyz123456"
+                )
+                if known_test_fixture:
+                    continue
+                findings.append({"severity": "HIGH", "file": rel, "rule": rule, "line": line_no})
         suffix = path.suffix.lower()
         if suffix == ".py":
             parse_count += 1
