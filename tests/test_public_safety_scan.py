@@ -31,7 +31,8 @@ class SafetyScannerTests(unittest.TestCase):
 
     def test_private_key_header_is_detected(self) -> None:
         path = self.root / "key.txt"
-        path.write_text("-----BEGIN PRIVATE KEY-----\n", encoding="utf-8")
+        synthetic_header = "-----BEGIN " + "PRIVATE KEY-----"
+        path.write_text(synthetic_header + "\n", encoding="utf-8")
         self.assertEqual(scan_file(path), [(1, "PRIVATE_KEY_BLOCK")])
 
     def test_binary_file_is_ignored(self) -> None:
