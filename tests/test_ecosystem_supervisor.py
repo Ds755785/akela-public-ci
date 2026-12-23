@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -88,6 +89,20 @@ class EcosystemSupervisorTests(unittest.TestCase):
             self.assertNotIn("SYNTHETIC_NOT_A_REAL_SECRET", json.dumps(report))
 
 
+
+    def test_doctor_cli_runs_as_a_direct_script(self):
+        root = Path(__file__).resolve().parents[1]
+        script = root / "scripts" / "ecosystem_supervisor.py"
+        result = subprocess.run(
+            [sys.executable, str(script), "doctor"],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        data = json.loads(result.stdout)
+        self.assertEqual(data["mode"], "READ_ONLY_LOCAL_DOCTOR")
 
     def test_private_json_report_is_valid_json(self):
         with tempfile.TemporaryDirectory() as tmp:
