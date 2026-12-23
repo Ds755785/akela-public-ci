@@ -216,8 +216,8 @@ def main(argv: list[str] | None = None) -> int:
         result = audit_many(specs)
         if args.output:
             safe_output = validate_report_destination(args.output, specs)
-            print(f"REPORT_SAVED={write_json_private(result, safe_output)}")
-            print(f"REPORT_SAVED={write_json_private(result, args.output)}")
+            saved = write_json_private(result, safe_output)
+            print(f"REPORT_SAVED={saved}")
         print(json.dumps(result, indent=2, ensure_ascii=False))
         return 1 if result["status"] in {"FAIL", "REVIEW", "PARTIAL"} else 0
     except (OSError, ValueError, subprocess.SubprocessError) as exc:
