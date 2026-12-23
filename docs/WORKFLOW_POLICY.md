@@ -1,6 +1,6 @@
 # Workflow Policy
 
-No workflow files are currently enabled.
+One workflow is enabled: `.github/workflows/manual-public-ci.yml`. It is manual-only (`workflow_dispatch`) and does not run on push, pull request, or schedule.
 
 Before adding any workflow, document and review:
 
@@ -13,7 +13,7 @@ Before adding any workflow, document and review:
 - **Cost:** estimate expected runtime and frequency before activation.
 - **Writes:** no deployment, release, issue mutation, or private-repository write access by default.
 
-A workflow is not approved merely because its YAML is syntactically valid. Activation requires a separate review and owner approval.
+A workflow is not approved merely because its YAML is syntactically valid. Any new trigger, permission, secret, external integration, or production-write capability requires a separate review and owner approval.
 
 ## Billing boundary
 
