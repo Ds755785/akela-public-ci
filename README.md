@@ -46,6 +46,7 @@ See [Local Ecosystem Supervisor](docs/LOCAL_ECOSYSTEM_SUPERVISOR.md). It adds a 
 python3 scripts/ecosystem_supervisor.py doctor
 python3 scripts/ecosystem_supervisor.py audit-all --output "$HOME/.akela-manager/reports/ecosystem-audit.json"
 bash scripts/run_akela_supervisor.sh
+bash scripts/termux_refresh_and_verify.sh
 ```
 
 ## Ecosystem foundation tools
