@@ -90,7 +90,7 @@ class EcosystemFoundationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "settings.py").write_text(
-                'API_KEY = "A" * 32\\n', encoding="utf-8"
+                'API_KEY = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"\\n', encoding="utf-8"
             )
             result = audit_project(str(root))
             self.assertEqual(result["status"], "FAIL")
