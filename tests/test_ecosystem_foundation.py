@@ -91,7 +91,7 @@ class EcosystemFoundationTests(unittest.TestCase):
     def test_direct_secret_assignment_is_detected(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            assignment = "API" + "_KEY = \\\"" + ("A" * 32) + "\\\"\\n"
+            assignment = "API" + chr(95) + "KEY = " + chr(34) + ("A" * 32) + chr(34) + chr(10)
             (root / "settings.py").write_text(assignment, encoding="utf-8")
             )
             result = audit_project(str(root))
