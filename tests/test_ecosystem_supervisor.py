@@ -1,11 +1,14 @@
 from __future__ import annotations
 
+import io
 import json
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
+from contextlib import redirect_stdout
 from pathlib import Path
 
 from scripts.ecosystem_supervisor import (
@@ -16,6 +19,7 @@ from scripts.ecosystem_supervisor import (
     validate_report_destination,
     write_json_private,
     _git_snapshot,
+    main,
 )
 
 
@@ -103,6 +107,20 @@ class EcosystemSupervisorTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         data = json.loads(result.stdout)
         self.assertEqual(data["mode"], "READ_ONLY_LOCAL_DOCTOR")
+
+    def test_audit_cli_writes_private_report_exactly_once(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            project = root / "demo"
+            project.mkdir()
+            (project / "okay.py").write_text("value = 1\\n", encoding="utf-8")
+            target = root / "private" / "report.json"
+            with patch("scripts.ecosystem_supervisor.write_json_private", wraps=write_json_private) as writer:
+                with redirect_stdout(io.StringIO()):
+                    code = main(["audit-all", "--project", f"demo={project}", "--output", str(target)])
+            self.assertEqual(code, 0)
+            self.assertEqual(writer.call_count, 1)
+            self.assertEqual(json.loads(target.read_text(encoding="utf-8"))["status"], "PASS")
 
     def test_private_json_report_is_valid_json(self):
         with tempfile.TemporaryDirectory() as tmp:
