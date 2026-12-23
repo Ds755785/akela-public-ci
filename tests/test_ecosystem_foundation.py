@@ -64,7 +64,7 @@ class EcosystemFoundationTests(unittest.TestCase):
             root = Path(tmp)
             (root / "tests").mkdir()
             (root / "tests" / "test_fixture.py").write_text(
-                'secret = "ghp_abcdefghijklmnopqrstuvwxyz123456"\\n', encoding="utf-8"
+                'secret = "ghp_abcdefghijklmnopqrstuvwxyz123456"\n', encoding="utf-8"
             )
             self.assertEqual(audit_project(str(root))["status"], "PASS")
 
@@ -72,7 +72,7 @@ class EcosystemFoundationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "app.py").write_text(
-                'TOKEN = "ghp_abcdefghijklmnopqrstuvwxyz123456"\\n', encoding="utf-8"
+                'TOKEN = "ghp_abcdefghijklmnopqrstuvwxyz123456"\n', encoding="utf-8"
             )
             result = audit_project(str(root))
             self.assertEqual(result["status"], "FAIL")
@@ -82,7 +82,7 @@ class EcosystemFoundationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "test_patch_review.py").write_text(
-                'added_line = "+" + "api" + "_key = " + repr(token)\\n', encoding="utf-8"
+                'added_line = "+" + "api" + "_key = " + repr(token)\n', encoding="utf-8"
             )
             self.assertEqual(audit_project(str(root))["status"], "PASS")
 
@@ -90,7 +90,7 @@ class EcosystemFoundationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "settings.py").write_text(
-                'API_KEY = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"\\n', encoding="utf-8"
+                'API_KEY = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"\n', encoding="utf-8"
             )
             result = audit_project(str(root))
             self.assertEqual(result["status"], "FAIL")
