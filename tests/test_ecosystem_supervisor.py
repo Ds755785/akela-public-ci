@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import json
+import shutil
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -12,6 +14,7 @@ from scripts.ecosystem_supervisor import (
     parse_project_spec,
     validate_report_destination,
     write_json_private,
+    _git_snapshot,
 )
 
 
@@ -72,6 +75,18 @@ class EcosystemSupervisorTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 validate_report_destination(project / "report.json", [("private-project", project)])
             self.assertEqual(validate_report_destination(root / "report.json", [("private-project", project)]), root / "report.json")
+    def test_git_snapshot_reports_only_tracked_sensitive_filenames(self):
+        if shutil.which("git") is None:
+            self.skipTest("git is not installed")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            subprocess.run(["git", "init", str(root)], check=True, capture_output=True)
+            (root / ".env").write_text("SYNTHETIC_NOT_A_REAL_SECRET", encoding="utf-8")
+            subprocess.run(["git", "-C", str(root), "add", ".env"], check=True, capture_output=True)
+            report = _git_snapshot(root)
+            self.assertEqual(report["tracked_sensitive_paths"], [".env"])
+            self.assertNotIn("SYNTHETIC_NOT_A_REAL_SECRET", json.dumps(report))
+
 
 
     def test_private_json_report_is_valid_json(self):
