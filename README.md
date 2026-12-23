@@ -38,6 +38,19 @@ See [Local Validation Usage](docs/USAGE.md) for individual commands and exit cod
 
 The scanner reports file path, line number, and rule identifier only. It does not print matched values.
 
+## Ecosystem foundation tools
+
+See [Ecosystem Foundation](docs/ECOSYSTEM_FOUNDATION.md) for the offline project auditor, syntax quality gates, specialist task planner, Telegram-safe report formatter, static dashboard generator, and release preflight. These tools are plan/validation only: they do not start AI agents, send messages, poll private services, or deploy.
+
+Quick examples (Python 3.11+):
+
+    python3 scripts/ecosystem_foundation.py audit ~/akela-manager
+    python3 scripts/ecosystem_foundation.py route "Fix deployment and add regression tests"
+    python3 scripts/ecosystem_foundation.py telegram-report status.json
+    python3 scripts/ecosystem_foundation.py dashboard status.json --output reports/status.html
+
+The audit skips files whose names indicate secrets/private state. Project tests execute only when the explicit --run-tests flag is supplied.
+
 ## Repository administration
 
 Recommended `main` branch protection and its current verification limitation are documented in [Admin Hardening](docs/ADMIN_HARDENING.md). The `CODEOWNERS` file routes proposed changes to the repository owner, but does not itself enforce required reviews.
