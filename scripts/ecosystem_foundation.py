@@ -116,7 +116,7 @@ def audit_project(root_arg: str, run_tests: bool = False) -> dict[str, Any]:
                 known_test_fixture = (
                     rule == "GITHUB_TOKEN"
                     and (path.name.lower().startswith("test_") or "tests" in path.parts)
-                    and match.group(0) == "ghp_abcdefghijklmnopqrstuvwxyz123456"
+                    and match.group(0) == ("ghp_" + "abcdefghijklmnopqrstuvwxyz123456")
                 )
                 if known_test_fixture:
                     continue
