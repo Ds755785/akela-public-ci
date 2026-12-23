@@ -26,16 +26,21 @@ This repository is deliberately separate from the private Akela ecosystem reposi
 
 The only active workflow is `.github/workflows/manual-public-ci.yml`. It uses `workflow_dispatch` only, so commits and pull requests do not start jobs automatically. It runs offline unit tests and the public safety scanner with read-only repository permissions. It has no secrets, deployment steps, or cross-repository access.
 
-## Run the local safety scanner
+## Run all local checks
 
 Requires Python 3.10 or newer.
 
 ```bash
-python3 scripts/public_safety_scan.py .
-python3 -m unittest discover -s tests -v
+bash scripts/run_local_checks.sh
 ```
 
+See [Local Validation Usage](docs/USAGE.md) for individual commands and exit codes.
+
 The scanner reports file path, line number, and rule identifier only. It does not print matched values.
+
+## Repository administration
+
+Recommended `main` branch protection and its current verification limitation are documented in [Admin Hardening](docs/ADMIN_HARDENING.md). The `CODEOWNERS` file routes proposed changes to the repository owner, but does not itself enforce required reviews.
 
 ## Contribution checklist
 
