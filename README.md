@@ -24,7 +24,7 @@ This repository is deliberately separate from the private Akela ecosystem reposi
 
 ## Current execution policy
 
-No GitHub Actions workflows are enabled in this repository. This is intentional. File commits must not unexpectedly consume Actions compute or run jobs. Any future workflow must be reviewed and explicitly activated after confirming its triggers, permissions, and cost.
+The only active workflow is `.github/workflows/manual-public-ci.yml`. It uses `workflow_dispatch` only, so commits and pull requests do not start jobs automatically. It runs offline unit tests and the public safety scanner with read-only repository permissions. It has no secrets, deployment steps, or cross-repository access.
 
 ## Run the local safety scanner
 
