@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+umask 077
 set -u
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 EXPECTED_BRANCH="feat/ecosystem-foundation-tools"
