@@ -59,6 +59,43 @@ class EcosystemFoundationTests(unittest.TestCase):
         self.assertEqual(result["status"], "READY_FOR_HUMAN_DEPLOY_STEP")
         self.assertFalse(result["deploy_executed"])
 
+    def test_exact_synthetic_github_token_fixture_is_not_a_live_secret_finding(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "tests").mkdir()
+            (root / "tests" / "test_fixture.py").write_text(
+                'secret = "ghp_abcdefghijklmnopqrstuvwxyz123456"\\n', encoding="utf-8"
+            )
+            self.assertEqual(audit_project(str(root))["status"], "PASS")
+
+    def test_same_token_shape_in_application_file_still_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "app.py").write_text(
+                'TOKEN = "ghp_abcdefghijklmnopqrstuvwxyz123456"\\n', encoding="utf-8"
+            )
+            result = audit_project(str(root))
+            self.assertEqual(result["status"], "FAIL")
+            self.assertTrue(any(x["rule"] == "GITHUB_TOKEN" for x in result["findings"]))
+
+    def test_secret_assignment_embedded_in_test_string_is_not_assignment(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "test_patch_review.py").write_text(
+                'added_line = "+" + "api" + "_key = " + repr(token)\\n', encoding="utf-8"
+            )
+            self.assertEqual(audit_project(str(root))["status"], "PASS")
+
+    def test_direct_secret_assignment_is_detected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "settings.py").write_text(
+                'API_KEY = "A" * 32\\n', encoding="utf-8"
+            )
+            result = audit_project(str(root))
+            self.assertEqual(result["status"], "FAIL")
+            self.assertTrue(any(x["rule"] == "GENERIC_SECRET_ASSIGNMENT" for x in result["findings"]))
+
     def test_dashboard_escapes_html(self):
         with tempfile.TemporaryDirectory() as tmp:
             destination = Path(tmp) / "status.html"
