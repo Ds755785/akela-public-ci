@@ -93,7 +93,6 @@ class EcosystemFoundationTests(unittest.TestCase):
             root = Path(tmp)
             assignment = "API" + chr(95) + "KEY = " + chr(34) + ("A" * 32) + chr(34) + chr(10)
             (root / "settings.py").write_text(assignment, encoding="utf-8")
-            )
             result = audit_project(str(root))
             self.assertEqual(result["status"], "FAIL")
             self.assertTrue(any(x["rule"] == "GENERIC_SECRET_ASSIGNMENT" for x in result["findings"]))
