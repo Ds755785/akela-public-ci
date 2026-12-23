@@ -38,6 +38,7 @@ run_check() {
 
 run_check UNIT_TESTS python3 -m unittest discover -s tests -v
 run_check PYTHON_COMPILE python3 -m py_compile scripts/*.py
+run_check SHELL_SYNTAX bash -n scripts/run_akela_supervisor.sh scripts/termux_refresh_and_verify.sh
 run_check PUBLIC_SAFETY_SCAN python3 scripts/public_safety_scan.py .
 run_check LOCAL_DOCTOR python3 scripts/ecosystem_supervisor.py doctor
 
@@ -53,9 +54,9 @@ fi
 
 echo
 if [[ "$overall" -eq 0 ]]; then
-  echo "VERIFICATION_COMPLETE=PASS"
+  echo "FOUNDATION_VERIFICATION=PASS"
 else
-  echo "VERIFICATION_COMPLETE=FAIL"
+  echo "FOUNDATION_VERIFICATION=FAIL"
 fi
 echo "REPORT=$HOME/.akela-manager/reports/ecosystem-audit.json"
 exit "$overall"
