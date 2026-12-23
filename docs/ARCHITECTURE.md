@@ -17,7 +17,7 @@ The public repository is a shared home for generic checks and examples. It is no
 - Public jobs must not receive production secrets.
 - Public examples must use synthetic fixtures.
 - A public workflow must never write to a private production repository by default.
-- No workflow in this repository is currently configured.
+- The only active workflow is manual dispatch; it has no push, pull-request, or schedule trigger.
 
 ## Validation layers
 
