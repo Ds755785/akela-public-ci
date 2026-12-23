@@ -6,7 +6,7 @@ cd "$ROOT" || exit 2
 
 branch="$(git branch --show-current 2>/dev/null || true)"
 if [[ "$branch" != "$EXPECTED_BRANCH" ]]; then
-  echo "BLOCKED: expected branch $EXPECTED_BRANCH; found \${branch:-UNKNOWN}."
+  echo "BLOCKED: expected branch $EXPECTED_BRANCH; found $branch."
   exit 2
 fi
 
