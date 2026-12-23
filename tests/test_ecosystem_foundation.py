@@ -60,19 +60,21 @@ class EcosystemFoundationTests(unittest.TestCase):
         self.assertFalse(result["deploy_executed"])
 
     def test_exact_synthetic_github_token_fixture_is_not_a_live_secret_finding(self):
+        synthetic = "ghp_" + "abcdefghijklmnopqrstuvwxyz123456"
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "tests").mkdir()
             (root / "tests" / "test_fixture.py").write_text(
-                'secret = "ghp_abcdefghijklmnopqrstuvwxyz123456"\n', encoding="utf-8"
+                'secret = "' + synthetic + '"\n', encoding="utf-8"
             )
             self.assertEqual(audit_project(str(root))["status"], "PASS")
 
     def test_same_token_shape_in_application_file_still_fails(self):
+        synthetic = "ghp_" + "abcdefghijklmnopqrstuvwxyz123456"
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "app.py").write_text(
-                'TOKEN = "ghp_abcdefghijklmnopqrstuvwxyz123456"\n', encoding="utf-8"
+                'TOKEN = "' + synthetic + '"\n', encoding="utf-8"
             )
             result = audit_project(str(root))
             self.assertEqual(result["status"], "FAIL")
